@@ -4,6 +4,7 @@ cleanupUnusedCatalogs: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - vite@8.3.2
+  - brace-expansion@5.1.4
 
 trustPolicy: no-downgrade
 trustPolicyExclude:
@@ -40,7 +41,7 @@ catalog:
   '@vue/server-renderer': ^3.5.43
   '@vue/test-utils': ^2.5.1
   '@vueuse/head': ^2.0.0
-  brace-expansion: ^3.0.9
+  brace-expansion: ^5.1.4
   bumpp: ^12.3.0
   conventional-changelog-cli: ^5.0.0
   cross-env: ^10.1.0
