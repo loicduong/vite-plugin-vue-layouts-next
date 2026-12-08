@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite'
+import { EventEmitter } from 'node:events'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
@@ -182,7 +183,7 @@ describe('fallbackLayout option', () => {
 })
 
 describe('dev server watcher', () => {
-  it('invalidates generated layouts only for layout file changes', () => {
+  function startServer() {
     const plugin = Layout({
       layoutsDirs: resolve(fixturesRoot, 'layouts'),
       extensions: ['vue'],
@@ -193,36 +194,44 @@ describe('dev server watcher', () => {
 
     plugin.configResolved!({ root: fixturesRoot })
 
-    const handlers = new Map<string, (path: string) => void>()
+    const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
     const invalidateModule = vi.fn()
     const send = vi.fn()
     const layoutModule = {}
-    const server = {
-      watcher: {
-        add: vi.fn(),
-        on: vi.fn((event: string, handler: (path: string) => void) => {
-          handlers.set(event, handler)
-        }),
-      },
+    plugin.configureServer!({
+      watcher,
       moduleGraph: {
         getModuleById: vi.fn(() => layoutModule),
         invalidateModule,
       },
       ws: { send },
-    }
+    })
 
-    plugin.configureServer!(server)
+    return { watcher, invalidateModule, send, layoutModule }
+  }
 
-    handlers.get('change')!(resolve(fixturesRoot, 'src/pages/index.vue'))
+  it.each(['add', 'unlink'])('reloads generated layouts when a layout file is %sed', (event) => {
+    const { watcher, invalidateModule, send, layoutModule } = startServer()
+
+    watcher.emit(event, resolve(fixturesRoot, 'src/pages/index.vue'))
     expect(invalidateModule).not.toHaveBeenCalled()
     expect(send).not.toHaveBeenCalled()
 
-    handlers.get('change')!(resolve(fixturesRoot, 'layouts/default.vue'))
+    watcher.emit(event, resolve(fixturesRoot, 'layouts/default.vue'))
     expect(invalidateModule).toHaveBeenCalledWith(layoutModule)
     expect(send).toHaveBeenCalledWith({
       path: '*',
       type: 'full-reload',
     })
+  })
+
+  // https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/63
+  it('leaves an edited layout file to Vue HMR', () => {
+    const { watcher, invalidateModule, send } = startServer()
+
+    watcher.emit('change', resolve(fixturesRoot, 'layouts/default.vue'))
+    expect(invalidateModule).not.toHaveBeenCalled()
+    expect(send).not.toHaveBeenCalled()
   })
 
   // Chokidar reports paths relative to the cwd for a relative watched dir, which neither Vite's module graph nor `isLayoutFile` match.
