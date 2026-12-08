@@ -1,3 +1,11 @@
+## [3.3.2](https://github.com/loicduong/vite-plugin-vue-layouts-next/compare/v3.3.1...v3.3.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** upgrade brace-expansion to v5 for GHSA-3jxr-9vmj-r5cp ([#64](https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/64)) ([791ccd6](https://github.com/loicduong/vite-plugin-vue-layouts-next/commit/791ccd6e1f2af56f6a42ab27f9a93e6099e10daf)), closes [#62](https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/62)
+* keep HMR for edited layouts when layoutsDirs is an array or glob ([#65](https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/65)) ([dc6fefb](https://github.com/loicduong/vite-plugin-vue-layouts-next/commit/dc6fefb30095b3c92c8b52e870cba97c1a7b3f34)), closes [#63](https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/63)
+* require Node builds patched for CVE-2026-111497 ([#60](https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/60)) ([ec9d770](https://github.com/loicduong/vite-plugin-vue-layouts-next/commit/ec9d770db13914016eab5368e9d1d06e6665ba66))
 ## [3.3.1](https://github.com/loicduong/vite-plugin-vue-layouts-next/compare/v3.3.0...v3.3.1) (2026-10-20)
 
 
