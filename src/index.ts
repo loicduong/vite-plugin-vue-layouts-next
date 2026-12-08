@@ -130,13 +130,11 @@ export default function Layout(userOptions: UserOptions = {}): Plugin {
         await regenerateDts(path)
       })
 
+      // No `change` handler: an edited layout keeps its name and import path, so the generated module stays the
+      // same and Vue HMR updates the component. Reloading here turned every layout edit into a full page reload.
       watcher.on('unlink', async (path) => {
         updateVirtualModule(path)
         await regenerateDts(path)
-      })
-
-      watcher.on('change', async (path) => {
-        updateVirtualModule(path)
       })
     },
     resolveId(id) {
