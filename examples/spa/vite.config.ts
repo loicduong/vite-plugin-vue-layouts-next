@@ -5,7 +5,7 @@ import VueRouter from 'vue-router/vite'
 
 const config = defineConfig({
   plugins: [
-    VueRouter(),
+    VueRouter({ caseSensitive: false }),
     Vue(),
     Layouts({
       defaultLayout: 'default',
