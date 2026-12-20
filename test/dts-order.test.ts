@@ -16,7 +16,7 @@ function scan(): Promise<string[]> {
   return new Promise(resolve => pendingScans.push(() => resolve(snapshot)))
 }
 
-vi.mock('../src/files', () => ({ getFilesFromPath: scan }))
+vi.mock('../src/files', async importOriginal => ({ ...await importOriginal<typeof import('../src/files')>(), getFilesFromPath: scan }))
 vi.mock('tinyglobby', () => ({ glob: scan }))
 
 let root: string

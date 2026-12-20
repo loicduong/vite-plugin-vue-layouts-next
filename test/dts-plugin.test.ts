@@ -112,6 +112,24 @@ describe('dts in plugin mode', () => {
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })
 
+  it.each([
+    ['a file with another extension', 'README.md'],
+    ['an excluded file', 'drafts/next.vue'],
+    ['a file under __tests__', '__tests__/default.vue'],
+  ])('does not regenerate for %s', async (_, file) => {
+    const layouts = await createProject()
+    const plugin = Layout({ ...options, dts: true })
+    setup(plugin)
+    await buildStart(plugin)
+    const watcher = createServer(plugin)
+
+    await rm(join(root, 'layouts.d.ts'))
+    watcher.emit('add', join(layouts, file))
+    watcher.emit('unlink', join(layouts, file))
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
+  })
+
   it('ignores a sibling folder that shares the prefix', async () => {
     const layouts = await createProject()
     const plugin = Layout({ ...options, dts: true })
@@ -202,6 +220,23 @@ describe('dts in client-side mode', () => {
 
     await rm(join(root, 'layouts.d.ts'))
     watcher.emit('change', join(layouts, 'default.vue'))
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
+  })
+
+  it.each([
+    ['a file with another extension', 'README.md'],
+    ['a file under node_modules', 'node_modules/pkg/default.vue'],
+  ])('does not regenerate for %s', async (_, file) => {
+    const layouts = await createProject()
+    const plugin = ClientSideLayout({ layoutsDirs: 'src/layouts', dts: true })
+    setup(plugin)
+    await buildStart(plugin)
+    const watcher = createServer(plugin)
+
+    await rm(join(root, 'layouts.d.ts'))
+    watcher.emit('add', join(layouts, file))
+    watcher.emit('unlink', join(layouts, file))
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })

@@ -225,6 +225,19 @@ describe('dev server watcher', () => {
     })
   })
 
+  it.each([
+    ['a file with another extension', 'layouts/README.md'],
+    ['a file under __tests__', 'layouts/__tests__/default.vue'],
+    ['a file under node_modules', 'layouts/node_modules/pkg/default.vue'],
+  ])('ignores %s', (_, file) => {
+    const { watcher, invalidateModule, send } = startServer()
+
+    watcher.emit('add', resolve(fixturesRoot, file))
+    watcher.emit('unlink', resolve(fixturesRoot, file))
+    expect(invalidateModule).not.toHaveBeenCalled()
+    expect(send).not.toHaveBeenCalled()
+  })
+
   it.each(['add', 'unlink'])('ignores %s events in a sibling folder that shares the prefix', (event) => {
     const { watcher, invalidateModule, send } = startServer()
 

@@ -30,6 +30,25 @@ export function isInsideDir(path: string, dir: string): boolean {
   return path === dir || path.startsWith(`${dir}/`)
 }
 
+/**
+ * Tests a path relative to the globbed directory against `pattern` and `ignore` the way tinyglobby does:
+ * a file is skipped when it or any of its parent directories matches an ignore pattern.
+ */
+export function createFileFilter(pattern: string, ignore: string[]): (relativePath: string) => boolean {
+  const isMatch = picomatch(pattern)
+  const isIgnored = ignore.length ? picomatch(ignore) : () => false
+  return (relativePath) => {
+    if (!relativePath || !isMatch(relativePath))
+      return false
+    const parts = relativePath.split('/')
+    for (let i = 1; i <= parts.length; i++) {
+      if (isIgnored(parts.slice(0, i).join('/')))
+        return false
+    }
+    return true
+  }
+}
+
 export const debug = Debug('vite-plugin-layouts-next')
 
 export function pathToName(filepath: string) {
