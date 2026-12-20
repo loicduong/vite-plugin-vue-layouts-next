@@ -10,7 +10,7 @@ import { getImportCode } from './importCode'
 import { normalizeLayoutName } from './layoutName'
 import getClientCode, { RUNTIME_ID } from './RouteLayout'
 
-import { debug, normalizePath, resolveDirs } from './utils'
+import { debug, isInsideDir, normalizePath, resolveDirs } from './utils'
 
 const MODULE_ID = 'virtual:generated-layouts'
 const MODULE_ID_VIRTUAL = '/@vite-plugin-vue-layouts-next/generated-layouts'
@@ -55,7 +55,7 @@ export default function Layout(userOptions: UserOptions = {}): Plugin {
   let layoutsDirs: string[]
   let dtsPath: string | undefined
 
-  const isLayoutFile = (path: string) => layoutsDirs.some(dir => normalizePath(path).startsWith(dir))
+  const isLayoutFile = (path: string) => layoutsDirs.some(dir => isInsideDir(normalizePath(path), dir))
 
   const scanLayouts = async (): Promise<FileContainer[]> => {
     const container: FileContainer[] = []
@@ -205,7 +205,7 @@ export function ClientSideLayout(options?: clientSideOptions): Plugin {
       watcher.add(layoutsRoot)
 
       const onLayoutsChange = async (path: string) => {
-        if (normalizePath(path).startsWith(layoutsRoot))
+        if (isInsideDir(normalizePath(path), layoutsRoot))
           await regenerateDts()
       }
 

@@ -225,6 +225,14 @@ describe('dev server watcher', () => {
     })
   })
 
+  it.each(['add', 'unlink'])('ignores %s events in a sibling folder that shares the prefix', (event) => {
+    const { watcher, invalidateModule, send } = startServer()
+
+    watcher.emit(event, resolve(fixturesRoot, 'layouts-old/default.vue'))
+    expect(invalidateModule).not.toHaveBeenCalled()
+    expect(send).not.toHaveBeenCalled()
+  })
+
   // https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/63
   it('leaves an edited layout file to Vue HMR', () => {
     const { watcher, invalidateModule, send } = startServer()

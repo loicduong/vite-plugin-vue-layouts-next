@@ -111,6 +111,20 @@ describe('dts in plugin mode', () => {
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })
+
+  it('ignores a sibling folder that shares the prefix', async () => {
+    const layouts = await createProject()
+    const plugin = Layout({ ...options, dts: true })
+    setup(plugin)
+    await buildStart(plugin)
+    const watcher = createServer(plugin)
+
+    await rm(join(root, 'layouts.d.ts'))
+    watcher.emit('add', `${layouts}-old/default.vue`)
+    watcher.emit('unlink', `${layouts}-old/default.vue`)
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
+  })
 })
 
 describe('dts in client-side mode', () => {
@@ -188,6 +202,20 @@ describe('dts in client-side mode', () => {
 
     await rm(join(root, 'layouts.d.ts'))
     watcher.emit('change', join(layouts, 'default.vue'))
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
+  })
+
+  it('ignores a sibling folder that shares the prefix', async () => {
+    const layouts = await createProject()
+    const plugin = ClientSideLayout({ layoutsDirs: 'src/layouts', dts: true })
+    setup(plugin)
+    await buildStart(plugin)
+    const watcher = createServer(plugin)
+
+    await rm(join(root, 'layouts.d.ts'))
+    watcher.emit('add', `${layouts}-old/default.vue`)
+    watcher.emit('unlink', `${layouts}-old/default.vue`)
     await new Promise(resolve => setTimeout(resolve, 50))
     expect(existsSync(join(root, 'layouts.d.ts'))).toBe(false)
   })

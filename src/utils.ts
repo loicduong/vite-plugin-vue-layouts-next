@@ -20,6 +20,16 @@ export function normalizePath(str: string): string {
   return str.replace(REGEX_BACKSLASH, '/')
 }
 
+/**
+ * Whether `path` is `dir` or lies under it. Both must already be normalized.
+ * A bare `startsWith` would also match a sibling such as `src/layouts-old`.
+ */
+export function isInsideDir(path: string, dir: string): boolean {
+  if (dir.endsWith('/'))
+    return path.startsWith(dir)
+  return path === dir || path.startsWith(`${dir}/`)
+}
+
 export const debug = Debug('vite-plugin-layouts-next')
 
 export function pathToName(filepath: string) {
