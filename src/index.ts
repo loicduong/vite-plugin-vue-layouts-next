@@ -5,16 +5,20 @@ import process from 'node:process'
 import { glob } from 'tinyglobby'
 import { createVirtualModuleCode } from './clientSide'
 import { generateDts, resolveDtsPath, serialize } from './dts'
-import { getFilesFromPath } from './files'
+import { createLayoutFileFilter, getFilesFromPath } from './files'
 import { getImportCode } from './importCode'
 import { normalizeLayoutName } from './layoutName'
 import getClientCode, { RUNTIME_ID } from './RouteLayout'
 
-import { debug, isInsideDir, normalizePath, resolveDirs } from './utils'
+import { createFileFilter, debug, isInsideDir, normalizePath, resolveDirs } from './utils'
 
 const MODULE_ID = 'virtual:generated-layouts'
 const MODULE_ID_VIRTUAL = '/@vite-plugin-vue-layouts-next/generated-layouts'
 const REGEX_LEADING_SLASH = /^\/+/
+const REGEX_TRAILING_SLASH = /\/+$/
+// What the client-side `import.meta.glob` picks up, and so what its `.d.ts` lists.
+const CLIENT_LAYOUT_GLOB = '**/*.vue'
+const CLIENT_LAYOUT_IGNORE = ['**/node_modules/**']
 
 export function defaultImportMode(name: string) {
   if (process.env.VITE_SSG)
@@ -55,7 +59,13 @@ export default function Layout(userOptions: UserOptions = {}): Plugin {
   let layoutsDirs: string[]
   let dtsPath: string | undefined
 
-  const isLayoutFile = (path: string) => layoutsDirs.some(dir => isInsideDir(normalizePath(path), dir))
+  const isLayoutCandidate = createLayoutFileFilter(options)
+
+  // Only files `scanLayouts` would list, so a README or an excluded file does not reload the page.
+  const isLayoutFile = (path: string) => {
+    const file = normalizePath(path)
+    return layoutsDirs.some(dir => isInsideDir(file, dir) && isLayoutCandidate(file.slice(dir.replace(REGEX_TRAILING_SLASH, '').length + 1)))
+  }
 
   const scanLayouts = async (): Promise<FileContainer[]> => {
     const container: FileContainer[] = []
@@ -180,7 +190,7 @@ export function ClientSideLayout(options?: clientSideOptions): Plugin {
     if (!dtsPath)
       return
     // Same pattern and default `node_modules` exclusion as the `import.meta.glob` in the virtual module.
-    const files = await glob('**/*.vue', { cwd: layoutsRoot, onlyFiles: true, expandDirectories: false, ignore: ['**/node_modules/**'] })
+    const files = await glob(CLIENT_LAYOUT_GLOB, { cwd: layoutsRoot, onlyFiles: true, expandDirectories: false, ignore: CLIENT_LAYOUT_IGNORE })
     await generateDts(dtsPath, files.map(normalizeLayoutName), config.logger)
   })
 
@@ -204,8 +214,11 @@ export function ClientSideLayout(options?: clientSideOptions): Plugin {
 
       watcher.add(layoutsRoot)
 
+      const isLayoutCandidate = createFileFilter(CLIENT_LAYOUT_GLOB, CLIENT_LAYOUT_IGNORE)
+
       const onLayoutsChange = async (path: string) => {
-        if (isInsideDir(normalizePath(path), layoutsRoot))
+        const file = normalizePath(path)
+        if (isInsideDir(file, layoutsRoot) && isLayoutCandidate(file.slice(layoutsRoot.length + 1)))
           await regenerateDts()
       }
 
