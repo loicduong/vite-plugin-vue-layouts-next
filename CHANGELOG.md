@@ -1,3 +1,10 @@
+## [3.3.3](https://github.com/loicduong/vite-plugin-vue-layouts-next/compare/v3.3.2...v3.3.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* only react to files the layout scan would list ([#69](https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/69)) ([ededb0b](https://github.com/loicduong/vite-plugin-vue-layouts-next/commit/ededb0bbe465fd9a631dadc725c6f7a42288797b))
+* stop matching sibling folders that share the layouts dir prefix ([#68](https://github.com/loicduong/vite-plugin-vue-layouts-next/issues/68)) ([75882f7](https://github.com/loicduong/vite-plugin-vue-layouts-next/commit/75882f790cfa43a065d1740857afb6bda8263c2b))
 ## [3.3.2](https://github.com/loicduong/vite-plugin-vue-layouts-next/compare/v3.3.1...v3.3.2) (2026-12-08)
 
 
