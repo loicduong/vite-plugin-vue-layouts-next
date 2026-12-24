@@ -12,8 +12,5 @@
     "vitepress-plugin-group-icons": "catalog:",
     "vitepress-plugin-llms": "catalog:",
     "vue": "catalog:"
-  },
-  "volta": {
-    "node": "22.23.4"
   }
 }
