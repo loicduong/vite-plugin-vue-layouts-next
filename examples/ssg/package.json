@@ -19,8 +19,5 @@
     "vite": "catalog:",
     "vite-plugin-vue-layouts-next": "workspace:*",
     "vite-ssg": "catalog:"
-  },
-  "volta": {
-    "node": "22.23.4"
   }
 }

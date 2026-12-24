@@ -17,8 +17,5 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-vue-layouts-next": "workspace:*"
-  },
-  "volta": {
-    "node": "22.23.4"
   }
 }
