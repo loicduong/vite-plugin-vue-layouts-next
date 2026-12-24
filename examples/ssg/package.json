@@ -13,7 +13,6 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "catalog:",
     "@vue/server-renderer": "catalog:",
-    "@vueuse/head": "catalog:",
     "cross-env": "catalog:",
     "nodemon": "catalog:",
     "typescript": "catalog:",
